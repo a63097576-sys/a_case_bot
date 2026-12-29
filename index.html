@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A CASE</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#17212b;color:#fff;font-family:sans-serif;padding-bottom:70px}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px;background:#0f171f;position:sticky;top:0}
+h1{font-size:18px;margin:0}
+.bal{background:#2ea6ff;padding:6px 12px;border-radius:20px;font-weight:bold;font-size:14px}
+.page{display:none;padding:16px}
+.page.on{display:block}
+.cc{background:#1e2a36;border-radius:14px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.cc:active{transform:scale(.98)}
+.em{font-size:34px}
+.cc h3{margin:0 0 4px;font-size:16px}
+.cc p{margin:0;color:#8fa6b8;font-size:12px}
+.pr{background:#2ea6ff;padding:7px 12px;border-radius:10px;font-size:13px;font-weight:bold}
+.rw{overflow:hidden;position:relative;height:110px;background:#0f171f;border-radius:14px;margin-bottom:16px;border:2px solid #2ea6ff;box-shadow:inset 0 0 20px rgba(46,166,255,.3)}
+.rt{display:flex;height:100%;transition:transform 4.5s cubic-bezier(.15,.85,.25,1);will-change:transform}
+.ri{min-width:90px;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:1px solid #2a3a4a;font-size:13px;font-weight:bold;text-align:center;background:linear-gradient(180deg,#1e2a36,#17212b)}
+.ri .coin{font-size:20px;margin-bottom:4px}
+.rc{position:absolute;left:50%;top:-2px;bottom:-2px;width:3px;background:#ff4d4d;transform:translateX(-50%);box-shadow:0 0 12px #ff4d4d;z-index:2}
+.rc::before,.rc::after{content:"";position:absolute;left:50%;transform:translateX(-50%);border:7px solid transparent}
+.rc::before{top:0;border-top-color:#ff4d4d}
+.rc::after{bottom:0;border-bottom-color:#ff4d4d}
+.btn{width:100%;padding:13px;border-radius:12px;border:none;background:#2ea6ff;color:#fff;font-size:15px;font-weight:bold;cursor:pointer;margin-top:8px}
+.btn:disabled{opacity:.5}
+.btn2{background:#2a3a4a}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0f171f;display:flex;border-top:1px solid #2a3a4a}
+nav button{flex:1;padding:10px 0;background:none;border:none;color:#8fa6b8;font-size:11px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button.on{color:#2ea6ff}
+nav span:first-child{font-size:18px}
+.hi{background:#1e2a36;border-radius:10px;padding:10px;margin-bottom:6px;display:flex;justify-content:space-between;font-size:13px}
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:9}
+.mo.on{display:flex}
+.mc{background:#1e2a36;border-radius:16px;padding:22px;width:88%;max-width:340px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+<h1>🎁 A CASE</h1>
+<div class="bal" id="bal">1000 🪙</div>
+</header>
+
+<div class="page on" id="p-home">
+<h2>Привет!</h2>
+<p id="greet" style="color:#8fa6b8"></p>
+<div class="cc" onclick="go('p-cases')"><div class="em">📦</div><div><h3>Кейсы</h3><p>Испытай удачу</p></div></div>
+<div class="cc" onclick="go('p-hist')"><div class="em">📜</div><div><h3>История</h3><p>Последние выпадения</p></div></div>
+</div>
+
+<div class="page" id="p-cases">
+<h2>Кейсы</h2>
+<div id="clist"></div>
+</div>
+
+<div class="page" id="p-roulette">
+<h2 id="rtitle">Кейс</h2>
+<div class="rw">
+<div class="rt" id="rtrack"></div>
+<div class="rc"></div>
+</div>
+<button class="btn" id="open">Открыть кейс</button>
+<button class="btn btn2" onclick="go('p-cases')">Назад</button>
+</div>
+
+<div class="page" id="p-hist">
+<h2>История</h2>
+<div id="hlist"></div>
+</div>
+
+<div class="page" id="p-prof">
+<h2>Профиль</h2>
+<p id="pname" style="color:#8fa6b8"></p>
+<p id="pbal" style="font-size:19px;font-weight:bold"></p>
+</div>
+
+<div class="mo" id="modal">
+<div class="mc">
+<div style="font-size:44px">🎉</div>
+<h2>Вы выиграли!</h2>
+<p id="mprize" style="font-size:19px;font-weight:bold"></p>
+<button class="btn" onclick="document.getElementById('modal').classList.remove('on')">Забрать</button>
+</div>
+</div>
+
+<nav>
+<button class="on" data-p="p-home" onclick="go('p-home',this)"><span>🏠</span><span>Главная</span></button>
+<button data-p="p-cases" onclick="go('p-cases',this)"><span>📦</span><span>Кейсы</span></button>
+<button data-p="p-hist" onclick="go('p-hist',this)"><span>📜</span><span>История</span></button>
+<button data-p="p-prof" onclick="go('p-prof',this)"><span>👤</span><span>Профиль</span></button>
+</nav>
+
+<script>
+const tg=Telegram.WebApp;
+tg.ready();tg.expand();
+let bal=1000,hist=[],cur=null;
+
+const C=[
+{id:"s",n:"Starter",p:50,e:"📦",i:[["5",5,60],["10",10,30],["50",50,10]]},
+{id:"b",n:"Bronze",p:100,e:"🥉",i:[["20",20,55],["50",50,30],["150",150,12],["500",500,3]]},
+{id:"si",n:"Silver",p:250,e:"🥈",i:[["60",60,50],["150",150,30],["400",400,15],["1200",1200,5]]},
+{id:"g",n:"Gold",p:500,e:"🥇",i:[["150",150,45],["300",300,30],["700",700,18],["2500",2500,7]]},
+{id:"pl",n:"Platinum",p:1000,e:"💠",i:[["300",300,45],["600",600,30],["1500",1500,18],["5000",5000,7]]},
+{id:"d",n:"Diamond",p:2500,e:"💎",i:[["800",800,40],["1500",1500,30],["4000",4000,20],["10000",10000,10]]},
+{id:"l",n:"Legendary",p:5000,e:"👑",i:[["1500",1500,40],["3000",3000,30],["8000",8000,20],["25000",25000,10]]},
+{id:"m",n:"Mythic",p:10000,e:"🔮",i:[["3000",3000,40],["6000",6000,30],["15000",15000,20],["50000",50000,10]]}
+];
+
+function load(){try{const d=JSON.parse(localStorage.getItem("acase")||"{}");bal=d.bal??1000;hist=d.hist??[]}catch(e){}}
+function save(){localStorage.setItem("acase",JSON.stringify({bal,hist}))}
+function upd(){document.getElementById("bal").innerText=bal+" 🪙";document.getElementById("pbal").innerText="Баланс: "+bal+" 🪙"}
+function go(id,btn){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("on"));
+document.getElementById(id).classList.add("on");
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("on"));
+if(btn)btn.classList.add("on");
+else{const b=document.querySelector('nav button[data-p="'+id+'"]');if(b)b.classList.add("on")}
+}
+function pick(items){
+const t=items.reduce((s,i)=>s+i[2],0);let r=Math.random()*t;
+for(const it of items){r-=it[2];if(r<=0)return it}return items[items.length-1];
+}
+function renderCases(){
+const l=document.getElementById("clist");l.innerHTML="";
+C.forEach(c=>{
+const d=document.createElement("div");d.className="cc";
+d.innerHTML='<div class="em">'+c.e+'</div><div><h3>'+c.n+' Case</h3><p>'+c.i.length+' призов</p></div><div class="pr">'+c.p+' 🪙</div>';
+d.onclick=()=>openR(c);l.appendChild(d);
+});
+}
+function renderHist(){
+const l=document.getElementById("hlist");l.innerHTML="";
+if(!hist.length){l.innerHTML='<p style="color:#8fa6b8">Пусто</p>';return}
+hist.slice(0,30).forEach(h=>{
+const d=document.createElement("div");d.className="hi";
+d.innerHTML='<span>'+h.c+' → '+h.p+'</span><span>+'+h.v+' 🪙</span>';l.appendChild(d);
+});
+}
+function openR(c){
+cur=c;document.getElementById("rtitle").innerText=c.e+" "+c.n+" Case";
+document.getElementById("mprize").innerText="";
+const t=document.getElementById("rtrack");
+t.style.transition="none";t.style.transform="translateX(0)";t.innerHTML="";
+for(let i=0;i<30;i++){
+const it=c.i[Math.floor(Math.random()*c.i.length)];
+const d=document.createElement("div");d.className="ri";
+d.innerHTML='<div class="coin">🪙</div><div>'+it[0]+'</div>';t.appendChild(d);
+}
+go("p-roulette");
+}
+document.getElementById("open").onclick=()=>{
+if(!cur)return;
+const btn=document.getElementById("open");
+if(bal<cur.p){alert("Недостаточно монет!");return}
+btn.disabled=true;
+bal-=cur.p;
+const pr=pick(cur.i);
+bal+=pr[1];save();upd();
+hist.unshift({c:cur.n,p:pr[0],v:pr[1]});hist=hist.slice(0,50);save();
+const t=document.getElementById("rtrack");
+const items=Array.from(t.children);
+const idx=22;
+items[idx].innerHTML='<div class="coin">🪙</div><div>'+pr[0]+'</div>';
+const w=90;
+const off=idx*w-(t.parentElement.clientWidth/2-w/2);
+requestAnimationFrame(()=>{
+t.style.transition="transform 4.5s cubic-bezier(.15,.85,.25,1)";
+t.style.transform="translateX(-"+off+"px)";
+});
+if(tg.HapticFeedback)tg.HapticFeedback.impactOccurred("medium");
+setTimeout(()=>{
+if(tg.HapticFeedback)tg.HapticFeedback.notificationOccurred("success");
+document.getElementById("mprize").innerText=pr[0]+" монет (+"+pr[1]+" 🪙)";
+document.getElementById("modal").classList.add("on");
+btn.disabled=false;upd();renderHist();
+},4600);
+};
+
+load();
+const u=tg.initDataUnsafe?.user;
+const nm=u?.first_name||"Игрок";
+document.getElementById("greet").innerText="Привет, "+nm+"!";
+document.getElementById("pname").innerText="Игрок: "+nm;
+upd();renderCases();renderHist();
+</script>
+</body>
+</html>
+const off=idx*w-(t.parentElement.clientWidth/2-w/2);
+requestAnimationFrame(()=>{
+t.style.transition="transform 4.5s cubic-bezier(.15,.85,.25,1)";
+t.style.transform="translateX(-"+off+"px)";
+});
+if(tg.HapticFeedback)tg.HapticFeedback.impactOccurred("medium");
+setTimeout(()=>{
+if(tg.HapticFeedback)tg.HapticFeedback.notificationOccurred("success");
+document.getElementById("mprize").innerText=pr[0]+" монет (+"+pr[1]+" 🪙)";
+document.getElementById("modal").classList.add("on");
+btn.disabled=false;upd();renderHist();
+},4600);
+};
+
+load();
+const u=tg.initDataUnsafe?.user;
+const nm=u?.first_name||"Игрок";
+document.getElementById("greet").innerText="Привет, "+nm+"!";
+document.getElementById("pname").innerText="Игрок: "+nm;
+upd();renderCases();renderHist();
+</script>
+</body>
+</html>
