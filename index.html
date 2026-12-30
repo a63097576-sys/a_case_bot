@@ -330,7 +330,45 @@ function load(){
     prizes=d.prizes??[];
     giveaways=d.giveaways??[];
     refCases=d.refCases??0;
-    function renderCases(){
+  }catch(e){}
+}
+function save(){
+  localStorage.setItem("acase",JSON.stringify({
+    bal,hist,uid,usedPromos,usedCodes,isAdmin,
+    dailyLast,calLast,calDay,customPromos,totalUsers,prizes,giveaways,refCases
+  }));
+}
+function upd(){
+  document.getElementById("bal").innerText=bal+" 🪙";
+  document.getElementById("pbal").innerText="Баланс: "+bal+" 🪙";
+  document.getElementById("uid").innerText="ID: "+uid;
+  document.getElementById("puid").innerText="ID: "+uid;
+  document.getElementById("adm-info").innerText="ID: "+uid+" | Баланс: "+bal+" | Админ: "+(isAdmin?"Да":"Нет")+" | Пользователей: "+totalUsers;
+  const ds=document.getElementById("daily-status");
+  if(ds){
+    ds.innerText=Date.now()-dailyLast>86400000?"Раз в день (до 10)":"Уже забрано сегодня";
+  }
+  document.getElementById("nav-admin").style.display=isAdmin?"flex":"none";
+  const rc=document.getElementById("refcase-count");
+  if(rc)rc.innerText=refCases;
+}
+function go(id,btn){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("on"));
+  document.getElementById(id).classList.add("on");
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("on"));
+  if(btn)btn.classList.add("on");
+  else{
+    const b=document.querySelector('nav button[data-p="'+id+'"]');
+    if(b)b.classList.add("on");
+  }
+}
+function pick(items){
+  const t=items.reduce((s,i)=>s+i[2],0);
+  let r=Math.random()*t;
+  for(const it of items){r-=it[2];if(r<=0)return it}
+  return items[items.length-1];
+}
+  function renderCases(){
   const l=document.getElementById("clist");l.innerHTML="";
   C.forEach(c=>{
     const d=document.createElement("div");d.className="cc";
@@ -402,7 +440,7 @@ function claimDaily(){
   document.getElementById("mprize").innerText="+"+prize+" 🪙";
   document.getElementById("modal").classList.add("on");
 }
-    document.getElementById("refcase-open").onclick=()=>{
+  document.getElementById("refcase-open").onclick=()=>{
   if(refCases<=0){alert("Нет реферальных кейсов! Пригласи друзей.");return}
   refCases--;save();upd();
   const prize=Math.floor(Math.random()*90)+10;
@@ -472,7 +510,7 @@ document.getElementById("spin").onclick=()=>{
     }
   },80);
 };
-const MULT_LIST=[1.5,2,3,5,10];
+  const MULT_LIST=[1.5,2,3,5,10];
 let selectedMult=2;
 function calcChance(mult){return Math.max(5,Math.round(100/mult))}
 function buildStrip(){
@@ -551,8 +589,9 @@ document.getElementById("up-go").onclick=()=>{
     renderUp();
   },4100);
 };
-    let minesGrid=[],minesOpen=0,minesCount=3,minesActive=false,minesBet=100;
+  let minesGrid=[],minesOpen=0,minesCount=3,minesActive=false,minesBet=100;
 let minesMult=1;
+
 function minesInit(){
   minesGrid=[];minesOpen=0;minesActive=true;
   minesCount=Number(document.getElementById("mines-count").value)||3;
@@ -577,10 +616,12 @@ function minesInit(){
   document.getElementById("mines-status").innerText="Клеток безопасно: "+(total-minesCount);
   document.getElementById("mines-cash").style.display="none";
 }
+
 function minesCalcMult(){
   const base=1+(minesCount/25)*10;
   return Math.max(1.1,Math.round((base+minesOpen*0.3)*10)/10);
 }
+
 function minesClick(i,el){
   if(!minesActive||el.classList.contains("open"))return;
   el.classList.add("open");
@@ -601,6 +642,7 @@ function minesClick(i,el){
   document.getElementById("mines-status").innerText="Безопасно! Открыто: "+minesOpen+". Забрать: "+potential+" 🪙";
   document.getElementById("mines-cash").style.display="block";
 }
+
 document.getElementById("mines-cash").onclick=()=>{
   if(!minesActive)return;
   const sum=Math.round(minesBet*minesMult);
@@ -616,6 +658,7 @@ document.getElementById("mines-cash").onclick=()=>{
   document.getElementById("modal").classList.add("on");
   document.getElementById("mines-status").innerText="Забрано "+sum+" 🪙";
 };
+
 document.getElementById("mines-start").onclick=()=>{
   if(minesActive){alert("Игра уже идёт! Забери выигрыш или дойди до конца.");return}
   minesBet=Number(document.getElementById("mines-bet").value)||0;
@@ -626,6 +669,7 @@ document.getElementById("mines-start").onclick=()=>{
 };
 
 let cowActive=false,cowBet=100,cowStepIndex=0,cowMult=1,cowCars=[],cowSpeed=1,cowStepMult=1.5;
+
 function cowInit(){
   const scene=document.getElementById("cow-scene");
   scene.querySelectorAll(".cow-car").forEach(e=>e.remove());
@@ -646,12 +690,12 @@ function cowInit(){
     car.innerText="🚗";
     const startPos=10+i*18;
     car.style.left=startPos+"%";
-    car.style.animation=`carMove ${cowSpeed+i*0.25}s linear infinite`;
+    car.style.animation="carMove "+(cowSpeed+i*0.25)+"s linear infinite";
     scene.appendChild(car);
     cowCars.push({el:car,pos:startPos});
   }
 }
-document.getElementById("cow-start").onclick=()=>{
+  document.getElementById("cow-start").onclick=()=>{
   if(cowActive)return;
   cowBet=Number(document.getElementById("cow-bet").value)||0;
   if(cowBet<10){alert("Минимальная ставка 10 монет");return}
@@ -664,6 +708,7 @@ document.getElementById("cow-start").onclick=()=>{
   document.getElementById("cow-cash").style.display="block";
   document.getElementById("cow-status").innerText="Нажми «Сделать шаг», чтобы перейти дорогу";
 };
+
 document.getElementById("cow-step").onclick=()=>{
   if(!cowActive)return;
   cowStepIndex++;
@@ -687,9 +732,11 @@ document.getElementById("cow-step").onclick=()=>{
   const potential=Math.round(cowBet*cowMult);
   document.getElementById("cow-status").innerText="Шаг "+cowStepIndex+" · Множитель x"+cowMult+" · Забрать: "+potential+" 🪙";
 };
+
 document.getElementById("cow-cash").onclick=()=>{
   cowCashout();
 };
+
 function cowCashout(){
   if(!cowActive)return;
   const sum=Math.round(cowBet*cowMult);
@@ -706,8 +753,7 @@ function cowCashout(){
   document.getElementById("mprize").innerText="+"+sum+" 🪙";
   document.getElementById("modal").classList.add("on");
 }
-
-document.getElementById("promo-go").onclick=()=>{
+  document.getElementById("promo-go").onclick=()=>{
   const code=document.getElementById("promo-input").value.trim().toUpperCase();
   if(!code){alert("Введи код");return}
   if(code===ADMIN_CODE){
@@ -760,6 +806,7 @@ document.getElementById("adm-create").onclick=()=>{
   document.getElementById("adm-code").value="";
   document.getElementById("adm-value").value="500";
 };
+
 document.getElementById("adm-give").onclick=()=>{
   if(!isAdmin){alert("Нет доступа");return}
   const amt=Number(document.getElementById("adm-amount").value)||0;
@@ -769,6 +816,7 @@ document.getElementById("adm-give").onclick=()=>{
   hist=hist.slice(0,50);save();renderHist();
   alert("Выдано "+amt+" 🪙");
 };
+
 function renderPrizes(){
   const l=document.getElementById("prize-list");
   if(!l)return;
@@ -788,6 +836,7 @@ function renderPrizes(){
     l.appendChild(row);
   });
 }
+
 function withdrawPrize(i){
   const p=prizes[i];
   if(!p)return;
@@ -797,6 +846,7 @@ function withdrawPrize(i){
   hist=hist.slice(0,50);save();renderHist();
   alert("Заявка на вывод «"+p.name+"» создана! Свяжись с админом.");
 }
+
 document.getElementById("prize-create").onclick=()=>{
   if(!isAdmin){alert("Нет доступа");return}
   const name=document.getElementById("prize-name").value.trim();
@@ -810,6 +860,7 @@ document.getElementById("prize-create").onclick=()=>{
   document.getElementById("prize-price").value="10000";
   renderPrizes();
 };
+
 function renderGiveaways(){
   const l=document.getElementById("giveaway-list");
   if(!l)return;
@@ -840,6 +891,7 @@ function renderGiveaways(){
     l.appendChild(row);
   });
 }
+
 function joinGiveaway(id){
   const g=giveaways.find(x=>x.id===id);
   if(!g)return;
@@ -849,6 +901,7 @@ function joinGiveaway(id){
   alert("Ты участвуешь в розыгрыше «"+g.title+"»!");
   renderGiveaways();
 }
+
 document.getElementById("giveaway-create").onclick=()=>{
   if(!isAdmin){alert("Нет доступа");return}
   const title=document.getElementById("giveaway-title").value.trim();
@@ -871,6 +924,7 @@ document.getElementById("giveaway-create").onclick=()=>{
   document.getElementById("giveaway-hours").value="5";
   renderGiveaways();
 };
+
 function copyRef(){
   const el=document.getElementById("ref-link");
   navigator.clipboard?.writeText(el.innerText)
@@ -887,6 +941,7 @@ document.getElementById("greet").innerText="Привет, "+nm+"!";
 document.getElementById("pname").innerText="Игрок: "+nm;
 document.getElementById("ref-link").innerText="https://t.me/a_case_bot/a_case_app?start="+uid;
 
+const startParam=new URLSearchParams(window.location.search).get("start");
 if(startParam&&startParam!==uid){
   const refKey="ref_"+uid;
   if(!localStorage.getItem(refKey)){
@@ -897,8 +952,6 @@ if(startParam&&startParam!==uid){
     hist.unshift({c:"Реферал",p:"Бонус",v:5});
     hist=hist.slice(0,50);save();renderHist();
     alert("Реферальный бонус: +5 🪙 и +1 реферальный кейс!");
-  }
-}
   }
 }
 
