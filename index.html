@@ -53,17 +53,21 @@ input[type=number],input[type=text]{width:100%;padding:13px;border-radius:12px;b
 .up-seg.green{background:linear-gradient(180deg,#124a2b,#0b2e1c);color:#4ade80}
 .up-seg.red{background:linear-gradient(180deg,#4a1212,#2e0b0b);color:#ff6b6b}
 .up-strip-center{position:absolute;left:50%;top:-2px;bottom:-2px;width:3px;background:#ffd700;transform:translateX(-50%);box-shadow:0 0 14px #ffd700;z-index:2}
-.mines-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0}
+  .mines-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0}
 .mine-cell{aspect-ratio:1/1;background:linear-gradient(135deg,#1e2a36,#243342);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;border:1px solid #2a3a4a}
 .mine-cell:active{transform:scale(.95)}
 .mine-cell.open{background:#0f171f;cursor:default}
 .mine-cell.boom{background:#4a1212;border-color:#ff4d4d}
 .mine-cell.safe{background:#124a2b;border-color:#4ade80}
-.plane-scene{position:relative;height:220px;background:linear-gradient(180deg,#0b1218,#17212b);border-radius:16px;overflow:hidden;margin:14px 0;border:1px solid #2a3a4a}
-.plane-path{position:absolute;left:0;right:0;top:50%;height:4px;background:linear-gradient(90deg,#2ea6ff,#5cc8ff,#2ea6ff);transform:translateY(-50%);opacity:.5}
-.plane{position:absolute;top:50%;left:0;font-size:36px;transform:translate(-50%,-50%);transition:left 2.5s linear;z-index:2}
-.plane-item{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:20px;z-index:1}
-.plane-bonus{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:12px;font-weight:700;color:#ffd700;background:#1b2732;padding:3px 6px;border-radius:6px;border:1px solid #ffd700;z-index:1}
+.plane-scene{position:relative;height:240px;background:linear-gradient(180deg,#0b1218 0%,#122436 50%,#17212b 100%);border-radius:16px;overflow:hidden;margin:14px 0;border:1px solid #2a3a4a}
+.plane-path{position:absolute;left:0;right:0;top:55%;height:6px;background:repeating-linear-gradient(90deg,#2ea6ff 0 20px,transparent 20px 40px);opacity:.45;animation:pathMove 2s linear infinite}
+@keyframes pathMove{from{background-position:0 0}to{background-position:40px 0}}
+.plane{position:absolute;top:55%;left:0;font-size:38px;transform:translate(-50%,-50%);transition:left 3s linear,top 3s linear;z-index:3;text-shadow:0 0 12px #2ea6ff}
+.plane::after{content:"";position:absolute;left:-18px;top:50%;width:24px;height:3px;background:linear-gradient(90deg,transparent,#2ea6ff);border-radius:2px;transform:translateY(-50%);animation:trail .4s linear infinite}
+@keyframes trail{0%{opacity:.7}50%{opacity:.2}100%{opacity:.7}}
+.plane-item{position:absolute;top:55%;transform:translate(-50%,-50%);font-size:22px;z-index:2;animation:float 2s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translate(-50%,-50%) translateY(0)}50%{transform:translate(-50%,-50%) translateY(-6px)}}
+.plane-bonus{position:absolute;top:55%;transform:translate(-50%,-50%);font-size:12px;font-weight:700;color:#ffd700;background:#1b2732;padding:4px 8px;border-radius:8px;border:1px solid #ffd700;z-index:2;animation:float 2.4s ease-in-out infinite;box-shadow:0 0 10px rgba(255,215,0,.35)}
 #nav-admin{display:none}
 </style>
 </head>
@@ -115,13 +119,14 @@ input[type=number],input[type=text]{width:100%;padding:13px;border-radius:12px;b
 </div>
 <div class="page" id="p-mines">
 <h2>💣 Мины</h2>
-<p style="color:#8fa6b8;font-size:13px">Выбери количество мин и ставку</p>
+<p style="color:#8fa6b8;font-size:13px">Выбери ставку и количество мин</p>
 <div class="up-card">
 <label style="font-size:13px;color:#8fa6b8">Ставка:</label>
 <input id="mines-bet" type="number" value="100" min="10" step="10">
 <label style="font-size:13px;color:#8fa6b8;display:block;margin-top:10px">Количество мин:</label>
 <input id="mines-count" type="number" value="3" min="1" max="10" step="1">
 <button class="btn" id="mines-start">Начать</button>
+<button class="btn btn2" id="mines-cash" style="display:none">Забрать</button>
 </div>
 <div class="mines-grid" id="mines-grid"></div>
 <div id="mines-status" style="color:#8fa6b8;font-size:13px;margin-bottom:8px"></div>
@@ -318,6 +323,7 @@ function renderHist(){
   }
   go("p-roulette");
 }
+
 document.getElementById("open").onclick=()=>{
   if(!cur)return;
   const btn=document.getElementById("open");
@@ -497,8 +503,10 @@ document.getElementById("up-go").onclick=()=>{
   },4100);
 };
   let minesGrid=[],minesOpen=0,minesCount=3,minesActive=false,minesBet=100;
+let minesMult=1;
+
 function minesInit(){
-  minesGrid=[];minesOpen=0;
+  minesGrid=[];minesOpen=0;minesActive=true;
   minesCount=Number(document.getElementById("mines-count").value)||3;
   const total=25;
   const arr=Array(total).fill(0);
@@ -508,6 +516,7 @@ function minesInit(){
     [arr[i],arr[j]]=[arr[j],arr[i]];
   }
   minesGrid=arr;
+  minesMult=1;
   const grid=document.getElementById("mines-grid");
   grid.innerHTML="";
   for(let i=0;i<total;i++){
@@ -518,14 +527,21 @@ function minesInit(){
     grid.appendChild(c);
   }
   document.getElementById("mines-status").innerText="Клеток безопасно: "+(total-minesCount);
+  document.getElementById("mines-cash").style.display="none";
 }
+
+function minesCalcMult(){
+  const base=1+(minesCount/25)*10;
+  return Math.max(1.1,Math.round((base+minesOpen*0.3)*10)/10);
+}
+
 function minesClick(i,el){
   if(!minesActive||el.classList.contains("open"))return;
   el.classList.add("open");
   if(minesGrid[i]===1){
     el.classList.add("boom");el.innerText="💣";
     minesActive=false;
-    bal-=minesBet;save();upd();
+    document.getElementById("mines-cash").style.display="none";
     hist.unshift({c:"Мины",p:"Взрыв",v:-minesBet});
     hist=hist.slice(0,50);save();renderHist();
     document.getElementById("mines-status").innerText="Взрыв! Потеряно "+minesBet+" 🪙";
@@ -534,19 +550,18 @@ function minesClick(i,el){
   }
   el.classList.add("safe");el.innerText="✅";
   minesOpen++;
-  const mult=1+minesOpen*0.5;
-  const potential=Math.round(minesBet*mult);
+  minesMult=minesCalcMult();
+  const potential=Math.round(minesBet*minesMult);
   document.getElementById("mines-status").innerText="Безопасно! Открыто: "+minesOpen+". Забрать: "+potential+" 🪙";
-  if(minesOpen===25-minesCount){
-    minesCashout();
-  }
+  document.getElementById("mines-cash").style.display="block";
 }
-function minesCashout(){
+
+document.getElementById("mines-cash").onclick=()=>{
   if(!minesActive)return;
-  const mult=1+minesOpen*0.5;
-  const sum=Math.round(minesBet*mult);
+  const sum=Math.round(minesBet*minesMult);
   bal+=sum;save();upd();
   minesActive=false;
+  document.getElementById("mines-cash").style.display="none";
   hist.unshift({c:"Мины",p:"Успех",v:sum});
   hist=hist.slice(0,50);save();renderHist();
   if(tg.HapticFeedback)tg.HapticFeedback.notificationOccurred("success");
@@ -555,28 +570,32 @@ function minesCashout(){
   document.getElementById("mprize").innerText="+"+sum+" 🪙";
   document.getElementById("modal").classList.add("on");
   document.getElementById("mines-status").innerText="Забрано "+sum+" 🪙";
-}
+};
+
 document.getElementById("mines-start").onclick=()=>{
+  if(minesActive){alert("Игра уже идёт! Забери выигрыш или дойди до конца.");return}
   minesBet=Number(document.getElementById("mines-bet").value)||0;
   if(minesBet<10){alert("Минимальная ставка 10 монет");return}
   if(bal<minesBet){alert("Недостаточно монет!");return}
   bal-=minesBet;save();upd();
-  minesActive=true;
   minesInit();
 };
+  let planeActive=false,planeBet=100;
 
-let planeActive=false,planeBet=100;
 function planeInit(){
   const scene=document.getElementById("plane-scene");
   scene.querySelectorAll(".plane-item,.plane-bonus").forEach(e=>e.remove());
   const plane=document.getElementById("plane");
   plane.style.transition="none";
   plane.style.left="0";
+  plane.style.top="55%";
   plane.style.opacity="1";
+  plane.innerText="✈️";
   const items=[];
   const total=8;
   for(let i=0;i<total;i++){
     const x=12+(i*(76/(total-1)));
+    const y=30+Math.random()*40;
     const type=Math.random();
     let el;
     if(type<0.25){
@@ -601,11 +620,13 @@ function planeInit(){
       el.dataset.type="plus1000";
     }
     el.style.left=x+"%";
+    el.style.top=y+"%";
     scene.appendChild(el);
-    items.push({x:x,type:el.dataset.type});
+    items.push({x:x,y:y,type:el.dataset.type});
   }
   return items;
 }
+
 document.getElementById("plane-start").onclick=()=>{
   if(planeActive)return;
   planeBet=Number(document.getElementById("plane-bet").value)||0;
@@ -617,12 +638,16 @@ document.getElementById("plane-start").onclick=()=>{
   const plane=document.getElementById("plane");
   let reward=0;
   let hitMine=false;
+  document.getElementById("plane-status").innerText="Самолёт взлетает...";
+
   setTimeout(()=>{
-    plane.style.transition="left 2.5s linear";
+    plane.style.transition="left 3s linear, top 3s linear";
     plane.style.left="100%";
+    plane.style.top="55%";
   },50);
+
   items.forEach(it=>{
-    const t=100+it.x*25;
+    const t=100+it.x*28;
     setTimeout(()=>{
       if(hitMine)return;
       if(it.type==="mine"){hitMine=true}
@@ -631,14 +656,17 @@ document.getElementById("plane-start").onclick=()=>{
       else if(it.type==="plus1000")reward+=1000;
     },t);
   });
+
   setTimeout(()=>{
     planeActive=false;
     if(hitMine){
+      plane.innerText="💥";
       document.getElementById("plane-status").innerText="Самолёт подбит! Ставка сгорела.";
       hist.unshift({c:"Самолёт",p:"Взрыв",v:-planeBet});
       hist=hist.slice(0,50);save();renderHist();
       if(tg.HapticFeedback)tg.HapticFeedback.notificationOccurred("error");
     }else{
+      plane.innerText="🛬";
       bal+=reward;save();upd();
       hist.unshift({c:"Самолёт",p:"Посадка",v:reward});
       hist=hist.slice(0,50);save();renderHist();
@@ -649,7 +677,7 @@ document.getElementById("plane-start").onclick=()=>{
       document.getElementById("mprize").innerText="+"+reward+" 🪙";
       document.getElementById("modal").classList.add("on");
     }
-  },3000);
+  },3500);
 };
 
 document.getElementById("promo-go").onclick=()=>{
@@ -693,6 +721,7 @@ document.getElementById("promo-go").onclick=()=>{
   }
   alert("Неверный код");
 };
+
 document.getElementById("adm-create").onclick=()=>{
   if(!isAdmin){alert("Нет доступа");return}
   const c=document.getElementById("adm-code").value.trim().toUpperCase();
@@ -704,6 +733,7 @@ document.getElementById("adm-create").onclick=()=>{
   document.getElementById("adm-code").value="";
   document.getElementById("adm-value").value="500";
 };
+
 document.getElementById("adm-give").onclick=()=>{
   if(!isAdmin){alert("Нет доступа");return}
   const amt=Number(document.getElementById("adm-amount").value)||0;
@@ -713,12 +743,14 @@ document.getElementById("adm-give").onclick=()=>{
   hist=hist.slice(0,50);save();renderHist();
   alert("Выдано "+amt+" 🪙");
 };
+
 function copyRef(){
   const el=document.getElementById("ref-link");
   navigator.clipboard?.writeText(el.innerText)
     .then(()=>alert("Ссылка скопирована!"))
     .catch(()=>alert("Не удалось скопировать"));
 }
+
 load();
 const u=tg.initDataUnsafe?.user;
 const nm=u?.first_name||"Игрок";
