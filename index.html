@@ -927,11 +927,10 @@ document.getElementById("pname").innerText="Игрок: "+nm;
 document.getElementById("ref-link").innerText="https://t.me/a_case_bot/a_case_app?start="+uid;
 upd();renderCases();renderHist();renderUp();renderCal();renderPrizes();renderGiveaways();
 
-// Плавное скрытие заставки через 2.5 секунды
-setTimeout(()=>{
-  const s=document.getElementById("splash");
-  if(s)s.classList.add("hide");
-  setTimeout(()=>{if(s)s.remove()},700);},2500);
+upd();renderCases();renderHist();renderUp();renderCal();renderPrizes();renderGiveaways();
+
+const sp=document.getElementById("splash");
+if(sp)sp.remove();
 </script>
 </body>
 </html>
