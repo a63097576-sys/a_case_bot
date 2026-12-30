@@ -317,14 +317,18 @@ const SLOT_PAIR=150;
 const PROMOS={"CASE100":100,"WELCOME500":500,"A_CASE_2026":1000,"FREESPIN":250,"LUCKY777":777};
 const TOPUP_CODES={"TOPUP1000":1000,"TOPUP5000":5000,"TOPUP10000":10000,"VIP20000":20000,"MEGA50000":50000};
 const ADMIN_CODE="ADMIN_2026";
-
 function load(){
   try{
     const d=JSON.parse(localStorage.getItem("acase")||"{}");
-    bal=d.bal??0;hist=d.hist??[];uid=d.uid??"";
-    usedPromos=d.usedPromos??[];usedCodes=d.usedCodes??[];
-    isAdmin=d.isAdmin??false;dailyLast=d.dailyLast??0;
-    calLast=d.calLast??0;calDay=d.calDay??0;
+    bal=d.bal??0;
+    hist=d.hist??[];
+    uid=d.uid??"";
+    usedPromos=d.usedPromos??[];
+    usedCodes=d.usedCodes??[];
+    isAdmin=d.isAdmin??false;
+    dailyLast=d.dailyLast??0;
+    calLast=d.calLast??0;
+    calDay=d.calDay??0;
     customPromos=d.customPromos??{};
     totalUsers=d.totalUsers??0;
     prizes=d.prizes??[];
