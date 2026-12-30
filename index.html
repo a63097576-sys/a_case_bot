@@ -887,7 +887,6 @@ document.getElementById("greet").innerText="Привет, "+nm+"!";
 document.getElementById("pname").innerText="Игрок: "+nm;
 document.getElementById("ref-link").innerText="https://t.me/a_case_bot/a_case_app?start="+uid;
 
-const startParam=new URLSearchParams(window.location.search).get("start");
 if(startParam&&startParam!==uid){
   const refKey="ref_"+uid;
   if(!localStorage.getItem(refKey)){
@@ -898,6 +897,8 @@ if(startParam&&startParam!==uid){
     hist.unshift({c:"Реферал",p:"Бонус",v:5});
     hist=hist.slice(0,50);save();renderHist();
     alert("Реферальный бонус: +5 🪙 и +1 реферальный кейс!");
+  }
+}
   }
 }
 
