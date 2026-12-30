@@ -72,71 +72,24 @@ nav span:first-child{font-size:17px}
 <div><h1>🎁 A CASE</h1><div class="uid" id="uid">ID: ...</div></div>
 <div class="bal" id="bal">0 🪙</div>
 </header>
-document.getElementById("promo-go").onclick=()=>{
-  const code=document.getElementById("promo-input").value.trim().toUpperCase();
-  if(!code){alert("Введи код");return}
-  if(code===ADMIN_CODE){
-    isAdmin=true;save();upd();
-    alert("Админ-доступ активирован!");
-    go("p-admin");
-    return;
-  }
-  if(PROMOS[code]){
-    if(usedPromos.includes(code)){alert("Этот промокод уже использован!");return}
-    const p=PROMOS[code];
-    bal+=p.value;
-    usedPromos.push(code);
-    save();upd();
-    hist.unshift({c:"Промокод "+code,p:"Бонус",v:p.value});
-    hist=hist.slice(0,50);save();renderHist();
-    alert("Промокод активирован! +"+p.value+" 🪙");
-    document.getElementById("promo-input").value="";
-    return;
-  }
-  if(TOPUP_CODES[code]){
-    if(usedCodes.includes(code)){alert("Этот код уже использован!");return}
-    const sum=TOPUP_CODES[code];
-    bal+=sum;
-    usedCodes.push(code);
-    save();upd();
-    hist.unshift({c:"Пополнение "+code,p:"+",v:sum});
-    hist=hist.slice(0,50);save();renderHist();
-    alert("Баланс пополнен! +"+sum+" 🪙");
-    document.getElementById("promo-input").value="";
-    return;
-  }
-  alert("Неверный код");
-};
+<div class="page on" id="p-home">
+<h2>Привет!</h2>
+<p id="greet" style="color:#8fa6b8"></p>
+<div class="cc" onclick="claimDaily()"><div class="em">🎁</div><div><h3>Бесплатный кейс</h3><p id="daily-status">Раз в день</p></div></div>
+<div class="cc" onclick="go('p-cal')"><div class="em">📅</div><div><h3>Календарь наград</h3><p>До 100 монет в день</p></div></div>
+<div class="cc" onclick="go('p-mines')"><div class="em">💣</div><div><h3>Мины</h3><p>Найди безопасные клетки</p></div></div>
+<div class="cc" onclick="go('p-plane')"><div class="em">✈️</div><div><h3>Самолёт</h3><p>Посадка на авианосец</p></div></div>
+</div>
 
-document.getElementById("adm-give").onclick=()=>{
-  if(!isAdmin){alert("Нет доступа");return}
-  const amt=Number(document.getElementById("adm-amount").value)||0;
-  if(amt<=0){alert("Введи сумму");return}
-  bal+=amt;save();upd();
-  hist.unshift({c:"Админ",p:"Выдача",v:amt});
-  hist=hist.slice(0,50);save();renderHist();
-  alert("Выдано "+amt+" 🪙");
-};
+<div class="page" id="p-cal">
+<h2>📅 Календарь наград</h2>
+<p style="color:#8fa6b8;font-size:13px">1 раз в день, случайный приз до 100 монет</p>
+<div class="cal-grid" id="cal-grid"></div>
+<button class="btn" id="cal-claim">Забрать награду</button>
+<button class="btn btn2" onclick="go('p-home')">Назад</button>
+</div>
+<div class="page" id="p-cases"><h2>Кейсы</h2><div id="clist"></div></div>
 
-function copyRef(){
-  const el=document.getElementById("ref-link");
-  navigator.clipboard?.writeText(el.innerText)
-    .then(()=>alert("Ссылка скопирована!"))
-    .catch(()=>alert("Не удалось скопировать"));
-}
-
-load();
-const u=tg.initDataUnsafe?.user;
-const nm=u?.first_name||"Игрок";
-uid=u?.id?String(u.id):(uid||"user_"+Math.floor(Math.random()*1000000));
-if(!uid.includes("_"))uid="user_"+uid;
-document.getElementById("greet").innerText="Привет, "+nm+"!";
-document.getElementById("pname").innerText="Игрок: "+nm;
-document.getElementById("ref-link").innerText="https://t.me/a_case_bot/a_case_app?start="+uid;
-upd();renderCases();renderHist();renderUp();renderCal();
-</script>
-</body>
-</html>
 <div class="page" id="p-roulette">
 <h2 id="rtitle">Кейс</h2>
 <div class="rw"><div class="rt" id="rtrack"></div><div class="rc"></div></div>
@@ -150,9 +103,7 @@ upd();renderCases();renderHist();renderUp();renderCal();
 <p style="color:#8fa6b8;font-size:13px">Ставка: 100 🪙 · 2 одинаковых = +150 · 3 = джекпот</p>
 <button class="btn" id="spin">Крутить (100 🪙)</button>
 <button class="btn btn2" onclick="go('p-home')">Назад</button>
-</div>
-
-<div class="page" id="p-up">
+</div><div class="page" id="p-up">
 <h2>⬆️ Апгрейдер</h2>
 <p style="color:#8fa6b8;font-size:13px">Выбери ставку и множитель</p>
 <div style="margin-bottom:12px"><label style="font-size:13px;color:#8fa6b8">Ставка (монет):</label>
@@ -163,6 +114,7 @@ upd();renderCases();renderHist();renderUp();renderCal();
 <button class="btn" id="up-go">Апгрейд</button>
 <button class="btn btn2" onclick="go('p-home')">Назад</button>
 </div>
+
 <div class="page" id="p-mines">
 <h2>💣 Мины</h2>
 <p style="color:#8fa6b8;font-size:13px">Выбери количество мин и ставку</p>
@@ -189,8 +141,7 @@ upd();renderCases();renderHist();renderUp();renderCal();
 <div class="plane-scene" id="plane-scene"><div class="plane-path"></div><div class="plane" id="plane">✈️</div></div>
 <div id="plane-status" style="color:#8fa6b8;font-size:13px;margin-bottom:8px"></div>
 <button class="btn btn2" onclick="go('p-home')">Назад</button>
-</div>
-<div class="page" id="p-hist">
+</div><div class="page" id="p-hist">
 <h2>📜 История</h2>
 <div id="hlist"></div>
 <button class="btn btn2" onclick="go('p-home')">Назад</button>
@@ -244,8 +195,7 @@ upd();renderCases();renderHist();renderUp();renderCal();
 <p id="adm-info"></p>
 </div>
 <button class="btn btn2" onclick="go('p-prof')">Назад</button>
-</div>
-<div class="mo" id="modal">
+</div><div class="mo" id="modal">
 <div class="mc">
 <div style="font-size:44px" id="micon">🎉</div>
 <h2 id="mtitle">Вы выиграли!</h2>
@@ -293,8 +243,7 @@ const SLOT_PAY={"🍒":600,"🍋":1000,"💎":1500,"🔔":2500,"7️⃣":4000};
 const SLOT_PAIR=150;
 const PROMOS={"CASE100":100,"WELCOME500":500,"A_CASE_2026":1000,"FREESPIN":250,"LUCKY777":777};
 const TOPUP_CODES={"TOPUP1000":1000,"TOPUP5000":5000,"TOPUP10000":10000,"VIP20000":20000,"MEGA50000":50000};
-const ADMIN_CODE="ADMIN_2026";
-  function load(){
+const ADMIN_CODE="ADMIN_2026";function load(){
   try{
     const d=JSON.parse(localStorage.getItem("acase")||"{}");
     bal=d.bal??0;hist=d.hist??[];uid=d.uid??"";
@@ -354,8 +303,85 @@ function renderHist(){
     d.innerHTML='<span>'+h.c+' → '+h.p+'</span><span>+'+h.v+' 🪙</span>';
     l.appendChild(d);
   });
+function openR(c){
+  cur=c;
+  document.getElementById("rtitle").innerText=c.e+" "+c.n+" Case";
+  const t=document.getElementById("rtrack");
+  t.style.transition="none";t.style.transform="translateX(0)";t.innerHTML="";
+  for(let i=0;i<30;i++){
+    const it=c.i[Math.floor(Math.random()*c.i.length)];
+    const d=document.createElement("div");d.className="ri";
+    d.innerHTML='<div>🪙</div><div>'+it[0]+'</div>';
+    t.appendChild(d);
+  }
+  go("p-roulette");
 }
-  document.getElementById("spin").onclick=()=>{
+
+document.getElementById("open").onclick=()=>{
+  if(!cur)return;
+  const btn=document.getElementById("open");
+  if(bal<cur.p){alert("Недостаточно монет!");return}
+  btn.disabled=true;
+  bal-=cur.p;
+  const pr=pick(cur.i);
+  bal+=pr[1];save();upd();
+  hist.unshift({c:cur.n,p:pr[0],v:pr[1]});
+  hist=hist.slice(0,50);save();
+  const t=document.getElementById("rtrack");
+  const items=Array.from(t.children);
+  const idx=22;
+  items[idx].innerHTML='<div>🪙</div><div>'+pr[0]+'</div>';
+  const w=90;
+  const off=idx*w-(t.parentElement.clientWidth/2-w/2);
+  requestAnimationFrame(()=>{
+    t.style.transition="transform 4s cubic-bezier(.15,.85,.25,1)";
+    t.style.transform="translateX(-"+off+"px)";
+  });
+  if(tg.HapticFeedback)tg.HapticFeedback.impactOccurred("medium");
+  setTimeout(()=>{
+    if(tg.HapticFeedback)tg.HapticFeedback.notificationOccurred("success");
+    document.getElementById("micon").innerText="🎉";
+    document.getElementById("mtitle").innerText="Вы выиграли!";
+    document.getElementById("mprize").innerText=pr[0]+" монет (+"+pr[1]+" 🪙)";
+    document.getElementById("modal").classList.add("on");
+    btn.disabled=false;upd();renderHist();
+  },4100);
+};function claimDaily(){
+  if(Date.now()-dailyLast<86400000){alert("Бесплатный кейс уже забран. Возвращайся завтра!");return}
+  const prize=Math.floor(Math.random()*50)+10;
+  bal+=prize;dailyLast=Date.now();save();upd();
+  hist.unshift({c:"Бесплатный кейс",p:"Приз",v:prize});
+  hist=hist.slice(0,50);save();renderHist();
+  if(tg.HapticFeedback)tg.HapticFeedback.notificationOccurred("success");
+  document.getElementById("micon").innerText="🎁";
+  document.getElementById("mtitle").innerText="Бесплатный кейс!";
+  document.getElementById("mprize").innerText="+"+prize+" 🪙";
+  document.getElementById("modal").classList.add("on");
+}
+
+function renderCal(){
+  const grid=document.getElementById("cal-grid");grid.innerHTML="";
+  for(let i=0;i<8;i++){
+    const d=document.createElement("div");
+    d.className="cal-day"+(i<calDay?" done":"");
+    d.innerHTML='<div>День '+(i+1)+'</div><div>🎁</div>';
+    grid.appendChild(d);
+  }
+}
+
+document.getElementById("cal-claim").onclick=()=>{
+  if(Date.now()-calLast<86400000){alert("Награда на сегодня уже забрана!");return}
+  const prize=Math.floor(Math.random()*91)+10;
+  bal+=prize;calLast=Date.now();calDay=Math.min(8,calDay+1);
+  save();upd();renderCal();
+  hist.unshift({c:"Календарь",p:"День "+calDay,v:prize});
+  hist=hist.slice(0,50);save();renderHist();
+  if(tg.HapticFeedback)tg.HapticFeedback.notificationOccurred("success");
+  document.getElementById("micon").innerText="📅";
+  document.getElementById("mtitle").innerText="Награда получена!";
+  document.getElementById("mprize").innerText="+"+prize+" 🪙";
+  document.getElementById("modal").classList.add("on");
+};document.getElementById("spin").onclick=()=>{
   if(bal<100){alert("Недостаточно монет!");return}
   bal-=100;save();upd();
   const b=document.getElementById("spin");b.disabled=true;
@@ -386,10 +412,13 @@ function renderHist(){
       b.disabled=false;
     }
   },80);
-};
-  const MULT_LIST=[1.5,2,3,5,10];
+};const MULT_LIST=[1.5,2,3,5,10];
 let selectedMult=2;
-function calcChance(mult){return Math.max(5,Math.round(100/mult))}
+
+function calcChance(mult){
+  return Math.max(5,Math.round(100/mult));
+}
+
 function buildStrip(){
   const strip=document.getElementById("up-strip");
   strip.innerHTML="";
@@ -405,13 +434,15 @@ function buildStrip(){
   strip.style.transition="none";
   strip.style.transform="translateX(0)";
 }
+
 function renderUp(){
   const mults=document.getElementById("up-mults");
   mults.innerHTML="";
   MULT_LIST.forEach(m=>{
     const b=document.createElement("button");
     b.className="btn"+(m===selectedMult?"":" btn2");
-    b.style.marginTop="0";b.style.flex="1";
+    b.style.marginTop="0";
+    b.style.flex="1";
     b.innerText="x"+m;
     b.onclick=()=>{selectedMult=m;renderUp()};
     mults.appendChild(b);
@@ -425,9 +456,8 @@ function renderUp(){
     '<div class="prog"><i style="width:'+chance+'%"></i></div>';
   buildStrip();
 }
-document.getElementById("up-bet").oninput=renderUp;
 
-document.getElementById("up-go").onclick=()=>{
+document.getElementById("up-bet").oninput=renderUp;document.getElementById("up-go").onclick=()=>{
   const bet=Number(document.getElementById("up-bet").value)||0;
   if(bet<10){alert("Минимальная ставка 10 монет");return}
   if(bal<bet){alert("Недостаточно монет!");return}
@@ -466,8 +496,7 @@ document.getElementById("up-go").onclick=()=>{
     btn.disabled=false;
     renderUp();
   },4100);
-};
-  let minesGrid=[],minesOpen=0,minesCount=3,minesActive=false,minesBet=100;
+};let minesGrid=[],minesOpen=0,minesCount=3,minesActive=false,minesBet=100;
 
 function minesInit(){
   minesGrid=[];minesOpen=0;
@@ -475,7 +504,10 @@ function minesInit(){
   const total=25;
   const arr=Array(total).fill(0);
   for(let i=0;i<minesCount;i++)arr[i]=1;
-  for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}
+  for(let i=arr.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
   minesGrid=arr;
   const grid=document.getElementById("mines-grid");
   grid.innerHTML="";
@@ -535,8 +567,7 @@ document.getElementById("mines-start").onclick=()=>{
   bal-=minesBet;save();upd();
   minesActive=true;
   minesInit();
-};
-  let planeActive=false,planeBet=100;
+};let planeActive=false,planeBet=100;
 
 function planeInit(){
   const scene=document.getElementById("plane-scene");
@@ -626,8 +657,7 @@ document.getElementById("plane-start").onclick=()=>{
       document.getElementById("modal").classList.add("on");
     }
   },3000);
-};
-  document.getElementById("promo-go").onclick=()=>{
+};document.getElementById("promo-go").onclick=()=>{
   const code=document.getElementById("promo-input").value.trim().toUpperCase();
   if(!code){alert("Введи код");return}
   if(code===ADMIN_CODE){
@@ -690,7 +720,8 @@ document.getElementById("adm-give").onclick=()=>{
   hist=hist.slice(0,50);save();renderHist();
   alert("Выдано "+amt+" 🪙");
 };
-  function copyRef(){
+
+function copyRef(){
   const el=document.getElementById("ref-link");
   navigator.clipboard?.writeText(el.innerText)
     .then(()=>alert("Ссылка скопирована!"))
